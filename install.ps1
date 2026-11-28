@@ -1,4 +1,4 @@
-# AGY Meme Plugin Installer for Windows
+﻿# AGY Meme Plugin Installer for Windows
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = "Stop"
 

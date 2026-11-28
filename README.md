@@ -73,6 +73,21 @@
 
 ---
 
+## ⌨️ (可选) 输入框表情选择器补丁 —— 仅 Windows
+
+除了让 AI 发图，插件还附带一个**可选**的客户端增强补丁：在 Antigravity 输入框旁注入表情选择按钮，点选即可插入 `:表情名:` Token，并让你发出的消息里的 Token 直接渲染成小贴图。
+
+- **安装补丁**：先**完全退出 Antigravity**，然后在插件目录运行  
+  `powershell -ExecutionPolicy Bypass -File .\apply_patch.ps1`，重新打开客户端即可生效。
+- **卸载补丁**：同样退出客户端后运行  
+  `powershell -ExecutionPolicy Bypass -File .\uninstall_patch.ps1`
+- **Antigravity 自动更新后**补丁会被覆盖，重新运行一次 `apply_patch.ps1` 即可。
+
+> [!WARNING]
+> 该补丁会修改 Antigravity 安装目录下的客户端文件（`resources\app.asar`）。脚本会先自动备份为 `app.asar.backup_agymeme`，并在替换前做完整性校验；若出现异常可运行卸载脚本还原。**不打补丁也完全不影响 AI 自动发图、Token 斗图、自动学图等核心功能。**
+
+---
+
 ## 🚀 安装方法
 
 请查看配套的 [INSTALL.md](INSTALL.md)。  
@@ -94,6 +109,7 @@ agy-meme/
 ├── apply_patch.ps1          # (可选) Windows 客户端输入框表情选择器补丁
 ├── uninstall_patch.ps1      # (可选) 卸载输入框补丁
 ├── final_injector.js        # (可选) 输入框补丁注入代码
+├── asar_patcher.js          # (可选) app.asar 安全重打包工具（v1.1.0 新增）
 ├── assets/
 │   ├── logo.jpg             # 插件图标
 │   ├── preview-chat.jpg     # 效果展示图：自动发图互动
@@ -121,6 +137,20 @@ agy-meme/
 - **Token 触发**：`:元气招手:` / `/meme 庆祝`
 - **要求发图**：`用表情包回我一个`
 - **学新图**：直接把一张表情图发送给 AI，AI 会自动标注并保存！
+
+---
+
+## 📝 更新日志 (Changelog)
+
+### v1.1.0
+- 🔧 **输入框补丁全面适配新版 Antigravity**：新增 `asar_patcher.js`，支持直接对 `app.asar` 安全重打包注入（兼容旧版解包 `resources\app` 目录）。
+- 🛡️ 补丁前自动备份原版 `app.asar`，写入前做偏移连续性 + SHA-256 完整性校验，原子替换，失败不损坏客户端。
+- 🤝 可与其他 AGY 客户端补丁（如会话统计栏、推理等级滑条）共存，卸载时只剥离 AGY Meme 自己的区块。
+- 📍 自动定位 Antigravity 安装目录（默认目录或正在运行的进程路径），不再依赖固定路径。
+- 🐛 修复 `install.ps1` 在 Windows 自带 PowerShell 5.1 下因编码问题无法运行的 bug。
+
+### v1.0.0
+- 🎉 首次发布：情绪驱动自动发图、文字 Token 斗图、AI 自动学图、64 张哈基米表情、一键安装脚本。
 
 ---
 
