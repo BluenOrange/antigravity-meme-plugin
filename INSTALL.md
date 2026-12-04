@@ -69,12 +69,17 @@ bash ./install.sh
 以上步骤已完成插件的全部核心功能。`apply_patch.ps1` 是**可选**的客户端增强（会修改 Antigravity 安装目录下的 `resources\app.asar`，脚本自带备份与校验）。
 
 - **只有在用户明确表示需要「输入框表情按钮 / 表情选择器」时才执行**，不要默认执行。
-- 执行前请提醒用户**完全退出 Antigravity**（客户端运行时 `app.asar` 被占用会替换失败），并让用户在外部 PowerShell 中运行：
+- **切勿**在 Antigravity 内部终端直接执行 `-AutoRestart`（会中止自身宿主进程）。请引导用户在**外部 PowerShell** 中运行以下一条命令完成关闭客户端、写入补丁、注册更新自愈启动器并重启：
   ```powershell
-  powershell -ExecutionPolicy Bypass -File "$HOME\.gemini\config\plugins\agy-meme\apply_patch.ps1"
+  powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.gemini\config\plugins\agy-meme\apply_patch.ps1" -AutoRestart
   ```
-- 卸载：同样退出客户端后运行同目录下的 `uninstall_patch.ps1`。
-- Antigravity 自动更新后补丁会失效，重新运行一次 `apply_patch.ps1` 即可。
+  （若当前已手动完全退出 Antigravity，也可以不带 `-AutoRestart` 直接运行。）
+- **更新后自动恢复（v1.2.0+）**：默认会启用零常驻轻量启动器接管桌面 / 开始菜单快捷方式（保留原参数与图标），之后 Antigravity 自动更新覆盖 `app.asar` 时，下次打开客户端会自动重打补丁无需人工干预；如需禁用快捷方式接管可附加 `-NoLauncher`。
+- **检查状态**：`powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.gemini\config\plugins\agy-meme\apply_patch.ps1" -Verify`
+- **卸载（并还原快捷方式）**：在外部 PowerShell 运行：
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.gemini\config\plugins\agy-meme\uninstall_patch.ps1" -AutoRestart
+  ```
 
 ---
 

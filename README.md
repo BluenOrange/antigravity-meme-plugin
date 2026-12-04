@@ -77,14 +77,19 @@
 
 除了让 AI 发图，插件还附带一个**可选**的客户端增强补丁：在 Antigravity 输入框旁注入表情选择按钮，点选即可插入 `:表情名:` Token，并让你发出的消息里的 Token 直接渲染成小贴图。
 
-- **安装补丁**：先**完全退出 Antigravity**，然后在插件目录运行  
-  `powershell -ExecutionPolicy Bypass -File .\apply_patch.ps1`，重新打开客户端即可生效。
-- **卸载补丁**：同样退出客户端后运行  
-  `powershell -ExecutionPolicy Bypass -File .\uninstall_patch.ps1`
-- **Antigravity 自动更新后**补丁会被覆盖，重新运行一次 `apply_patch.ps1` 即可。
+- **安装补丁（推荐一条命令，自动关闭并重启 AGY）**：在**外部 PowerShell** 中运行：  
+  `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\plugins\agy-meme\apply_patch.ps1" -AutoRestart`
+  - 若当前已经手动退出 Antigravity，也可不加 `-AutoRestart` 直接运行 `apply_patch.ps1`。
+- **更新后无感自动续命（v1.2.0 新增，默认开启）**：  
+  执行 `apply_patch.ps1` 后会自动启用**零常驻轻量自愈启动器**（`launch.vbs` + `agy_launcher.js`），将桌面 / 开始菜单的 `Antigravity` 快捷方式接管为「启动前毫秒级自检」并保留原有启动参数与图标。以后每次 Antigravity 自动更新覆盖 `app.asar` 后，**下次点击快捷方式打开 AGY 时会在启动前瞬间自动重打补丁并恢复**，完全无需记忆命令。
+  - 如不希望修改快捷方式，可在执行时附加 `-NoLauncher` 参数。
+- **检查补丁与启动器状态**：  
+  `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\plugins\agy-meme\apply_patch.ps1" -Verify`
+- **卸载补丁（并自动还原快捷方式）**：在外部 PowerShell 运行：  
+  `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\plugins\agy-meme\uninstall_patch.ps1" -AutoRestart`
 
 > [!WARNING]
-> 该补丁会修改 Antigravity 安装目录下的客户端文件（`resources\app.asar`）。脚本会先自动备份为 `app.asar.backup_agymeme`，并在替换前做完整性校验；若出现异常可运行卸载脚本还原。**不打补丁也完全不影响 AI 自动发图、Token 斗图、自动学图等核心功能。**
+> 该补丁会修改 Antigravity 安装目录下的客户端文件（`resources\app.asar`）。脚本会先自动备份为 `app.asar.backup_agymeme`，并在替换前做完整性校验；若多插件共用更新自愈启动器，仅在最后一个插件也卸载后才还原快捷方式为原版直连 `Antigravity.exe`。**不打补丁也完全不影响 AI 自动发图、Token 斗图、自动学图等核心功能。**
 
 ---
 
@@ -106,10 +111,12 @@ agy-meme/
 ├── INSTALL.md               # 自动化安装指引（AI 优先读取）
 ├── install.ps1              # Windows 一键全自动安装配置脚本
 ├── install.sh               # macOS/Linux 一键全自动安装配置脚本
-├── apply_patch.ps1          # (可选) Windows 客户端输入框表情选择器补丁
-├── uninstall_patch.ps1      # (可选) 卸载输入框补丁
+├── apply_patch.ps1          # (可选) Windows 输入框补丁（支持 -AutoRestart / -Verify / -NoLauncher）
+├── uninstall_patch.ps1      # (可选) 卸载输入框补丁并自动取消/还原自愈启动器
 ├── final_injector.js        # (可选) 输入框补丁注入代码
-├── asar_patcher.js          # (可选) app.asar 安全重打包工具（v1.1.0 新增）
+├── asar_patcher.js          # (可选) app.asar 安全重打包工具
+├── agy_launcher.js          # (可选) 更新后自动补丁续命核心逻辑 (v1.2.0 新增)
+├── launcher_setup.ps1       # (可选) 轻量级零常驻快捷方式接管/还原管理器 (v1.2.0 新增)
 ├── assets/
 │   ├── logo.jpg             # 插件图标
 │   ├── preview-chat.jpg     # 效果展示图：自动发图互动
@@ -141,6 +148,11 @@ agy-meme/
 ---
 
 ## 📝 更新日志 (Changelog)
+
+### v1.2.0
+- 🛡️ **更新后无感自动续命（轻量启动器）**：新增 `agy_launcher.js` 与 `launcher_setup.ps1`（与 `agy-cot-zh`、`agy-conv-stats` 共享同一套零常驻 `~/.gemini/config/agy-launcher/` 启动器）。运行 `apply_patch.ps1` 后自动接管桌面 / 开始菜单 `Antigravity` 快捷方式（无黑窗闪烁、完整保留原有图标与启动参数如 `--remote-debugging-port=0`）；每次启动前仅花毫秒级检查 `app.asar`，若发现 AGY 刚更新导致补丁被洗掉则自动重打补丁再拉起客户端。
+- ⚡ **补丁脚本体验升级**：`apply_patch.ps1` 与 `uninstall_patch.ps1` 新增 `-AutoRestart`、`-Verify`、`-ExpectPatched`、`-NoLauncher` 参数及宿主进程保护；卸载最后一个插件时自动还原原始快捷方式。
+- 📦 **升级无损保留自定义表情**：`install.ps1` 升级安装时自动保留用户已通过 AI 学图积累的 `packs/user-custom/`。
 
 ### v1.1.0
 - 🔧 **输入框补丁全面适配新版 Antigravity**：新增 `asar_patcher.js`，支持直接对 `app.asar` 安全重打包注入（兼容旧版解包 `resources\app` 目录）。
